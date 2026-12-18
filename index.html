@@ -1385,6 +1385,1277 @@ Werkzeug==3.1.9</pre>
       </details>
     </div>
   </section>
+
+
+  <!-- ===================== 3.1 Node.js App on Azure App Service ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>3.1 Node.js App on Azure App Service</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To deploy a Node.js "How to spread harmony" app on Azure App Service (PaaS).</span>
+          <span class="tag">PaaS</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Step 1: Prepare and test the app locally</h4>
+            <p>Install <span class="ui">Node.js LTS</span> on your computer, then create a folder, e.g. <code>harmony-app</code>, and add the two files below.</p>
+            <div class="code">
+              <div class="code-head">
+                <span>JavaScript · server.js</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">const</span> http = <span class="kw">require</span>(<span class="str">'http'</span>);
+<span class="kw">const</span> port = process.env.PORT || 3000;
+
+<span class="kw">const</span> server = http.<span class="fn">createServer</span>((req, res) =&gt; {
+  res.statusCode = 200;
+  res.<span class="fn">setHeader</span>(<span class="str">'Content-Type'</span>, <span class="str">'text/plain'</span>);
+  res.<span class="fn">end</span>(<span class="str">'Harmony App is running live!'</span>);
+});
+
+server.<span class="fn">listen</span>(port, () =&gt; {
+  console.<span class="fn">log</span>(<span class="str">`Server running on port ${port}`</span>);
+});</pre>
+            </div>
+            <div class="code">
+              <div class="code-head">
+                <span>JSON · package.json</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>{
+  "scripts": {
+    "start": "node server.js"
+  }
+}</pre>
+            </div>
+            <p>Open a terminal in the folder and run:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>npm install
+npm start</pre>
+            </div>
+            <ol>
+              <li>The terminal should show <code>Server running on port 3000</code>.</li>
+              <li>Open a browser and go to <code>http://localhost:3000</code>.</li>
+              <li>Verify that <span class="ui">Harmony App is running live!</span> is displayed.</li>
+              <li>Press <code>Ctrl+C</code> in the terminal to stop the server.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 2: Create a zip file</h4>
+            <ol>
+              <li>Select <span class="ui">server.js</span> and <span class="ui">package.json</span> only (not the folder, and not <code>node_modules</code>).</li>
+              <li>Right-click and choose <span class="ui">Compress to ZIP file</span>. Name it <code>app.zip</code>.</li>
+            </ol>
+            <p class="hint">Both files must sit at the root of the zip, otherwise Azure cannot find <code>package.json</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Step 3: Create the Web App in the Azure Portal</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>Click <span class="ui">Create a resource</span>, search for <span class="ui">Web App</span> and click <span class="ui">Create</span>.</li>
+              <li>On the <span class="ui">Basics</span> tab, fill in:</li>
+            </ol>
+            <dl class="kv">
+              <dt>Subscription</dt><dd>Your active subscription</dd>
+              <dt>Resource Group</dt><dd>Create new, e.g. <code>rg-harmony-demo</code></dd>
+              <dt>Name</dt><dd>A globally unique name, e.g. <code>my-nodejs-harmony</code></dd>
+              <dt>Publish</dt><dd>Code</dd>
+              <dt>Runtime stack</dt><dd>Node 22 LTS (or Node 24 LTS)</dd>
+              <dt>Operating System</dt><dd>Linux</dd>
+              <dt>Region</dt><dd>Closest region, or one where the Free tier is available</dd>
+              <dt>Pricing plan</dt><dd>Free (F1)</dd>
+            </dl>
+            <ol>
+              <li>Click <span class="ui">Review + create</span>, check the summary, then click <span class="ui">Create</span>.</li>
+              <li>Wait for <span class="ui">Your deployment is complete</span>, then click <span class="ui">Go to resource</span>.</li>
+            </ol>
+            <div class="msgbar note" role="note">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#424242" stroke="none"/></svg>
+              <div>If you see a quota error, choose a different region (for example <span class="ui">West US 3</span>) and try again.</div>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 4: Upload the zip using the Kudu console</h4>
+            <ol>
+              <li>On the Web App page, open <span class="ui">Development Tools<span class="arrow">&rarr;</span>Advanced Tools</span> in the left menu.</li>
+              <li>Click the <span class="ui">Go -&gt;</span> link. The Kudu site opens in a new tab.</li>
+              <li>In the top menu of Kudu, click <span class="ui">Tools<span class="arrow">&rarr;</span>Zip Push Deploy</span>.</li>
+              <li>Drag and drop <code>app.zip</code> onto the file area. Kudu extracts the files and starts the app.</li>
+            </ol>
+            <p class="hint">If Kudu asks you to sign in or refuses access, open <span class="ui">Settings<span class="arrow">&rarr;</span>Configuration<span class="arrow">&rarr;</span>General settings</span> on the Web App, set <span class="ui">SCM Basic Auth Publishing Credentials</span> to <span class="ui">On</span>, save and retry. Newer apps have this turned off by default.</p>
+          </div>
+          <div class="step">
+            <h4>Step 5: Verify the application</h4>
+            <ol>
+              <li>Return to the Web App <span class="ui">Overview</span> page.</li>
+              <li>Click the <span class="ui">Default domain</span> URL (<code>https://&lt;app-name&gt;.azurewebsites.net</code>).</li>
+              <li>Verify that <span class="ui">Harmony App is running live!</span> is displayed. The first load can take about a minute.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> PaaS runs your code on a platform that Azure manages. You only provide the application; Azure handles the server, operating system and Node.js runtime.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, a Node.js application was successfully deployed to Azure App Service and verified locally and on Azure.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 3.2 Azure Function: Current Date/Time ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>3.2 Azure Function: Current Date/Time</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To create an Azure Function that returns the current date and time when it is triggered.</span>
+          <span class="tag">Serverless</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Step 1: Create the Function App</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>Search for <span class="ui">Function App</span> in the top search bar and click <span class="ui">Create</span>.</li>
+              <li>Choose <span class="ui">Consumption (Serverless)</span> as the hosting plan.</li>
+              <li>Select <span class="ui">Windows</span> as the Operating System (in-portal code editing needs Windows).</li>
+              <li>Choose the runtime stack <span class="ui">Node.js</span>.</li>
+              <li>Select a Subscription, Resource Group, a unique Function App name and a Region.</li>
+              <li>Click <span class="ui">Review + create</span>, then <span class="ui">Create</span>. When deployment is complete, click <span class="ui">Go to resource</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 2: Create the HTTP trigger function</h4>
+            <ol>
+              <li>On the Function App <span class="ui">Overview</span> page, click <span class="ui">Create function</span> (in the Create in Azure portal section).</li>
+              <li>Select the <span class="ui">HTTP trigger</span> template.</li>
+              <li>Name the function, e.g. <code>GetDateTime</code>.</li>
+              <li>Set the <span class="ui">Authorization level</span> to <span class="ui">Anonymous</span> (or <span class="ui">Function</span>).</li>
+              <li>Click <span class="ui">Create</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 3: Add the code</h4>
+            <ol>
+              <li>Open the function and click <span class="ui">Code + Test</span> in the left menu.</li>
+              <li>Replace the default code in <code>index.js</code> with the program below.</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>JavaScript · index.js</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">module</span>.<span class="kw">exports</span> = <span class="kw">async</span> <span class="kw">function</span> (context, req) {
+  context.<span class="fn">log</span>(<span class="str">'JavaScript HTTP trigger function processed a request.'</span>);
+
+  <span class="kw">const</span> name = (req.query.name || (req.body &amp;&amp; req.body.name));
+  <span class="kw">let</span> responseMessage = name
+    ? <span class="str">"Hello, "</span> + name + <span class="str">". This HTTP triggered function executed successfully."</span>
+    : <span class="str">"This HTTP triggered function executed successfully. Pass a name in the query string or in the request body for a personalized response."</span>;
+
+  <span class="cm">// 1. Get the current date and time</span>
+  <span class="kw">const</span> currentDateTime = <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>();
+
+  <span class="cm">// 2. Append it to the response message</span>
+  responseMessage += <span class="str">" Server time: "</span> + currentDateTime;
+
+  context.res = {
+    <span class="cm">// status: 200, /* Defaults to 200 */</span>
+    body: responseMessage
+  };
+};</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 4: Test the function</h4>
+            <ol>
+              <li>Click <span class="ui">Save</span>.</li>
+              <li>Click <span class="ui">Test/Run</span> at the top of the code editor.</li>
+              <li>Click <span class="ui">Run</span> and read the <span class="ui">Output</span> window. Expected response: code <span class="ui">200 OK</span> and a message ending in <code>Server time: &lt;date and time&gt;</code>.</li>
+              <li>To test with a name, add a query parameter <code>name</code> = <code>foo</code>. The message now starts with <code>Hello, foo.</code></li>
+              <li>Click <span class="ui">Get function URL</span>, copy the URL and open it in a browser. Add <code>&amp;name=yourname</code> at the end to test the personalised message.</li>
+            </ol>
+            <p class="hint">Keep the function URL private if it contains <code>?code=...</code>, because that value is the access key.</p>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> The function runs only when it is called. You wrote just the business logic; Azure supplied and scaled the infrastructure.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, an Azure Function was created that returns the current date and time when triggered.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 3.3 Python Flask App on Azure App Service ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>3.3 Python Flask App on Azure App Service</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To deploy a Python Flask "Welcome to Cloud Computing" app on Azure App Service using the Azure CLI.</span>
+          <span class="tag">PaaS · CLI</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Part 1, Step 1: Create the project folder</h4>
+            <div class="code">
+              <div class="code-head">
+                <span>Bash</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>mkdir flask-cloud-app
+cd flask-cloud-app</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Part 1, Step 2: Create the application files</h4>
+            <p>Create <code>app.py</code>:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Python · app.py</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">from</span> flask <span class="kw">import</span> Flask
+
+app = <span class="fn">Flask</span>(__name__)
+
+<span class="dec">@app.route</span>(<span class="str">'/'</span>)
+<span class="kw">def</span> <span class="fn">welcome</span>():
+    <span class="kw">return</span> <span class="str">"Welcome to Cloud Computing. Your Python Flask app is successfully running on Azure App Service!"</span>
+
+<span class="kw">if</span> __name__ == <span class="str">'__main__'</span>:
+    app.<span class="fn">run</span>(debug=<span class="kw">True</span>)</pre>
+            </div>
+            <p>Create <code>requirements.txt</code>:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>requirements.txt</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>Flask==3.0.3</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Part 1, Step 3: Create a virtual environment and run locally</h4>
+            <p>Windows:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Command Prompt</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>python -m venv venv
+venv\Scripts\activate</pre>
+            </div>
+            <p>Linux / macOS:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Bash</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>sudo apt install python3-venv -y
+python3 -m venv venv
+source venv/bin/activate</pre>
+            </div>
+            <p>All operating systems:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>pip install -r requirements.txt
+python app.py</pre>
+            </div>
+            <ol>
+              <li>The terminal shows <code>Running on http://127.0.0.1:5000</code>.</li>
+              <li>Open <code>http://127.0.0.1:5000</code> in a browser.</li>
+              <li>Verify that the <span class="ui">Welcome to Cloud Computing</span> message is displayed.</li>
+              <li>Press <code>Ctrl+C</code> to stop the server.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part 2, Step 1: Sign in and create a resource group</h4>
+            <div class="code">
+              <div class="code-head">
+                <span>Azure CLI</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>az login
+
+az group create --name flask-app-rg --location westus3</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Part 2, Step 2: Create a free Linux App Service plan</h4>
+            <div class="code">
+              <div class="code-head">
+                <span>Azure CLI</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>az appservice plan create --name flask-app-plan --resource-group flask-app-rg --sku F1 --is-linux</pre>
+            </div>
+            <p class="hint">Note the double hyphen in <code>--is-linux</code>.</p>
+          </div>
+          <div class="step">
+            <h4>Part 2, Step 3: Create the Web App</h4>
+            <p>Choose a globally unique name in place of <code>&lt;unique-app-name&gt;</code>, e.g. <code>yourname-flask-cloud-app-2026</code>.</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Azure CLI</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>az webapp create --resource-group flask-app-rg --plan flask-app-plan --name &lt;unique-app-name&gt; --runtime "PYTHON:3.11"</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Part 2, Step 4: Enable build automation</h4>
+            <p>This makes Azure install the packages in <code>requirements.txt</code>.</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Azure CLI</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>az webapp config appsettings set --resource-group flask-app-rg --name &lt;unique-app-name&gt; --settings SCM_DO_BUILD_DURING_DEPLOYMENT=true</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Part 2, Step 5: Create the zip file</h4>
+            <p>Linux / macOS / Git Bash:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Bash</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>zip -r deploy.zip app.py requirements.txt</pre>
+            </div>
+            <p>Windows PowerShell:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>PowerShell</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>Compress-Archive -Path app.py, requirements.txt -DestinationPath deploy.zip -Force</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Part 2, Step 6: Deploy and verify</h4>
+            <div class="code">
+              <div class="code-head">
+                <span>Azure CLI</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>az webapp deploy --resource-group flask-app-rg --name &lt;unique-app-name&gt; --src-path deploy.zip --type zip</pre>
+            </div>
+            <ol>
+              <li>Wait for <span class="ui">Deployment has completed successfully</span>.</li>
+              <li>Open <code>https://&lt;unique-app-name&gt;.azurewebsites.net</code> in a browser.</li>
+              <li>Verify that <span class="ui">Welcome to Cloud Computing</span> is displayed.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> Using the CLI, the whole deployment can be scripted from your own machine without opening the portal.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, a Python Flask application was successfully run locally and deployed to Azure App Service using the Azure CLI.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 4.1 Microsoft Entra ID: Create a User and Assign an RBAC Role ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>4.1 Microsoft Entra ID: Create a User and Assign an RBAC Role</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To create a new user in Microsoft Entra ID and assign that user an Azure RBAC role at the resource group level, following the principle of least privilege.</span>
+          <span class="tag">Identity</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Prerequisites</h4>
+            <ul>
+              <li>An active Azure subscription.</li>
+              <li>An account with the <span class="ui">User Administrator</span> (or Global Administrator) role in Microsoft Entra ID.</li>
+              <li>An account with <span class="ui">Owner</span> or <span class="ui">User Access Administrator</span> on the resource group, to assign roles.</li>
+            </ul>
+          </div>
+          <div class="step">
+            <h4>Part A, Step 1: Open Microsoft Entra ID</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>In the top search bar type <span class="ui">Microsoft Entra ID</span> and select it.</li>
+              <li>On the <span class="ui">Overview</span> page, note the <span class="ui">Tenant name</span> and <span class="ui">Primary domain</span>. You need the primary domain for the new user's sign-in name.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part A, Step 2: Create the user</h4>
+            <ol>
+              <li>In the left menu select <span class="ui">Users</span>.</li>
+              <li>Click <span class="ui">+ New user<span class="arrow">&rarr;</span>Create new user</span>.</li>
+              <li>Fill in the details:</li>
+            </ol>
+            <dl class="kv">
+              <dt>User principal name</dt><dd><code>jane.doe</code> @ your primary domain, e.g. <code>jane.doe@yourtenant.onmicrosoft.com</code></dd>
+              <dt>Display name</dt><dd><code>Jane Doe</code></dd>
+              <dt>Password</dt><dd><span class="ui">Auto-generate password</span> (copy it) or set a custom one</dd>
+            </dl>
+            <ol>
+              <li>Leave <span class="ui">Groups and roles</span> empty. The role is assigned in Part B.</li>
+              <li>Click <span class="ui">Review + create</span>, check the summary, then click <span class="ui">Create</span>.</li>
+              <li>Confirm the user appears in the <span class="ui">Users</span> list. Open the user to see the <span class="ui">Object ID</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part B, Step 1: Create or open the resource group</h4>
+            <ol>
+              <li>Search for <span class="ui">Resource groups</span> and click <span class="ui">Create</span> (or open an existing one).</li>
+              <li>Enter a name, e.g. <code>RG-RBACLab</code>, choose a region and click <span class="ui">Review + create<span class="arrow">&rarr;</span>Create</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part B, Step 2: Open Access control (IAM)</h4>
+            <ol>
+              <li>Open the resource group.</li>
+              <li>In the left menu select <span class="ui">Access control (IAM)</span>.</li>
+              <li>Click <span class="ui">+ Add<span class="arrow">&rarr;</span>Add role assignment</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part B, Step 3: Choose the role</h4>
+            <ol>
+              <li>On the <span class="ui">Role</span> tab, search for a built-in role. For least privilege choose <span class="ui">Reader</span> (view only). <span class="ui">Contributor</span> can create and manage resources but cannot grant access.</li>
+              <li>Click <span class="ui">Next</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part B, Step 4: Choose the member</h4>
+            <ol>
+              <li>On the <span class="ui">Members</span> tab keep <span class="ui">Assign access to: User, group, or service principal</span>.</li>
+              <li>Click <span class="ui">+ Select members</span>, search for the user from Part A, select them and click <span class="ui">Select</span>.</li>
+              <li>Click <span class="ui">Review + assign</span>, check the Role, Scope and Member, and click <span class="ui">Review + assign</span> again.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part B, Step 5: Verify the assignment</h4>
+            <ol>
+              <li>On the <span class="ui">Access control (IAM)</span> page open the <span class="ui">Role assignments</span> tab.</li>
+              <li>Verify there is an entry showing the user, the role (e.g. Reader) and the scope (the resource group).</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Validation</h4>
+            <ol>
+              <li>Open a private browser window and sign in at <code>portal.azure.com</code> as the new user. Change the password if asked.</li>
+              <li>Verify that only the resource group you granted access to is visible.</li>
+              <li>As a <span class="ui">Reader</span>, try to delete a resource or create a new one. Azure should deny the action. This confirms that least privilege is enforced.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> Roles are granted at a scope. Giving a user only the role they need, at the smallest scope, limits the damage if the account is misused.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, a new user was created in Microsoft Entra ID and an RBAC role was assigned at the resource group level and validated.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 4.2 Backup and Restore of a VM using Azure Backup ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>4.2 Backup and Restore of a VM using Azure Backup</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To enable Azure Backup on an existing virtual machine using a Recovery Services vault, take an on-demand backup, and restore the VM from a recovery point.</span>
+          <span class="tag">Backup</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Prerequisites</h4>
+            <ul>
+              <li>An existing Azure VM (a small size such as B1s or B2s keeps the cost low).</li>
+              <li>Contributor access on the subscription or resource group.</li>
+              <li>The VM and the Recovery Services vault must be in the same region.</li>
+            </ul>
+          </div>
+          <div class="step">
+            <h4>Part A: Create a Recovery Services vault</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>Search for <span class="ui">Recovery Services vaults</span> and select it.</li>
+              <li>Click <span class="ui">+ Create</span>.</li>
+              <li>On the <span class="ui">Basics</span> tab choose the Subscription and Resource group, enter a <span class="ui">Vault name</span> (e.g. <code>rsv-vmbackup-lab</code>) and choose the <span class="ui">Region</span> of your VM.</li>
+              <li>Click <span class="ui">Review + create</span>, then <span class="ui">Create</span>.</li>
+              <li>Wait for the deployment to finish and click <span class="ui">Go to resource</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part B: Configure backup for the VM</h4>
+            <ol>
+              <li>In the vault click <span class="ui">+ Backup</span>.</li>
+              <li>For <span class="ui">Where is your workload running?</span> select <span class="ui">Azure</span>. For <span class="ui">What do you want to back up?</span> select <span class="ui">Virtual machine</span>. Click <span class="ui">Backup</span>.</li>
+              <li>Under <span class="ui">Virtual machines</span> click <span class="ui">Add</span>, tick your VM and click <span class="ui">OK</span>.</li>
+              <li>Under <span class="ui">Backup policy</span> choose the default policy, or click <span class="ui">Create a new policy</span> and set the frequency (e.g. Daily) and retention (e.g. 30 days).</li>
+              <li>Click <span class="ui">Enable backup</span> and wait for the notification that the configuration succeeded.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Part C: Trigger an on-demand backup</h4>
+            <ol>
+              <li>In the vault open <span class="ui">Backup items<span class="arrow">&rarr;</span>Azure Virtual Machine</span> and select your VM.</li>
+              <li>Click <span class="ui">Backup now</span>.</li>
+              <li>Set <span class="ui">Retain Backup Till</span> (or accept the default) and click <span class="ui">OK</span>.</li>
+              <li>Open <span class="ui">Backup jobs</span> in the vault menu and watch the status change from <span class="ui">In progress</span> to <span class="ui">Completed</span>.</li>
+            </ol>
+            <p class="hint">The first backup is a full snapshot and can take 15 to 30 minutes or more.</p>
+          </div>
+          <div class="step">
+            <h4>Part D: Restore the VM</h4>
+            <ol>
+              <li>In <span class="ui">Backup items</span> select the VM and click <span class="ui">Restore VM</span>.</li>
+              <li>Select a <span class="ui">recovery point</span> (the backup from Part C) and click <span class="ui">Restore</span>.</li>
+              <li>Choose the <span class="ui">Restore configuration</span>:</li>
+            </ol>
+            <ul>
+              <li><span class="ui">Create new</span>: deploys a new VM from the recovery point. Safe and non-destructive; recommended for this lab. Enter a new VM name, resource group, virtual network and a staging storage account.</li>
+              <li><span class="ui">Replace existing</span>: overwrites the disks of the original VM. Used for real disaster recovery.</li>
+            </ul>
+            <ol>
+              <li>Click <span class="ui">Restore</span> and track it under <span class="ui">Backup jobs</span> until it shows <span class="ui">Completed</span>.</li>
+              <li>Open <span class="ui">Virtual machines</span> and confirm that the restored VM exists and can be started.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Clean up (optional)</h4>
+            <ol>
+              <li>Delete the restored VM and, if you do not need it, stop protection and delete the vault, to avoid charges.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> A backup is only useful if it can be restored. The restored VM proves that the recovery point contains a working copy of the original.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, Azure Backup was enabled for a VM, an on-demand backup was taken, and the VM was restored from a recovery point.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 4.3 Resource Lock on a Storage Account ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>4.3 Resource Lock on a Storage Account</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To apply a Delete lock (and optionally a Read-only lock) on an Azure Storage Account to prevent accidental deletion or modification.</span>
+          <span class="tag">Governance</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Prerequisites</h4>
+            <ul>
+              <li>An existing Storage Account.</li>
+              <li><span class="ui">Owner</span> or <span class="ui">User Access Administrator</span> on the storage account, resource group or subscription. Contributor alone cannot create locks.</li>
+            </ul>
+          </div>
+          <div class="step">
+            <h4>Step 1: Open the storage account</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>Search for <span class="ui">Storage accounts</span> and select the target storage account.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 2: Add a Delete lock</h4>
+            <ol>
+              <li>In the left menu, under <span class="ui">Settings</span>, select <span class="ui">Locks</span>.</li>
+              <li>Click <span class="ui">+ Add</span>.</li>
+              <li>Fill in the lock details:</li>
+            </ol>
+            <dl class="kv">
+              <dt>Lock name</dt><dd><code>prevent-delete-storage</code></dd>
+              <dt>Lock type</dt><dd><span class="ui">Delete</span> (the resource can still be read and modified, but not deleted)</dd>
+              <dt>Notes</dt><dd><code>Production storage - do not delete</code> (optional)</dd>
+            </dl>
+            <ol>
+              <li>Click <span class="ui">OK</span>.</li>
+              <li>Confirm that the lock appears in the Locks list with type <span class="ui">Delete</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 3: Validate the lock</h4>
+            <ol>
+              <li>Go to the storage account <span class="ui">Overview</span> page and click <span class="ui">Delete</span>.</li>
+              <li>Type the account name to confirm and click <span class="ui">Delete</span>.</li>
+              <li>Azure blocks the operation with a message that the resource is locked.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 4 (optional): Demonstrate a Read-only lock</h4>
+            <ol>
+              <li>Back in <span class="ui">Locks</span>, click <span class="ui">+ Add</span> and create <code>readonly-storage</code> with lock type <span class="ui">Read-only</span>.</li>
+              <li>Try to create a container or change a setting. The change is blocked, because Read-only allows only read operations.</li>
+              <li>Delete the Read-only lock when finished.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 5: Remove the lock before cleaning up</h4>
+            <ol>
+              <li>In <span class="ui">Locks</span>, click the <span class="ui">Delete</span> (bin) icon next to the lock.</li>
+              <li>You can now delete the storage account if it is no longer needed.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> A Read-only lock can also stop some normal actions, such as listing storage account keys, so use it with care.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, a Delete lock was applied to a storage account and was verified to prevent accidental deletion.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 5.1 Azure AI Translator: English to Kannada ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>5.1 Azure AI Translator: English to Kannada</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To translate the contents of a text file from English to Kannada using Azure AI Translator.</span>
+          <span class="tag">AI</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Step 1: Create the Translator resource</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>Click <span class="ui">Create a resource</span>, search for <span class="ui">Translator</span>, select it under Azure AI services and click <span class="ui">Create</span>.</li>
+              <li>Fill in:</li>
+            </ol>
+            <dl class="kv">
+              <dt>Subscription</dt><dd>Your Azure subscription</dd>
+              <dt>Resource group</dt><dd>Create new or select one</dd>
+              <dt>Region</dt><dd>An available region</dd>
+              <dt>Name</dt><dd><code>EnglishKannadaTranslator</code> (must be unique)</dd>
+              <dt>Pricing tier</dt><dd>Free (F0), if offered</dd>
+            </dl>
+            <ol>
+              <li>Click <span class="ui">Review + create<span class="arrow">&rarr;</span>Create</span>, then <span class="ui">Go to resource</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 2: Get the key and region</h4>
+            <ol>
+              <li>Open the Translator resource.</li>
+              <li>Go to <span class="ui">Resource Management<span class="arrow">&rarr;</span>Keys and Endpoint</span>.</li>
+              <li>Copy <span class="ui">KEY 1</span> and the <span class="ui">Location/Region</span> (e.g. <code>westus3</code>).</li>
+            </ol>
+            <p class="hint">Keep the key private. Do not share it or upload it to GitHub.</p>
+          </div>
+          <div class="step">
+            <h4>Step 3: Create the English text file</h4>
+            <p>Create a file named <code>english.txt</code> with:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>english.txt</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>Artificial Intelligence is transforming education.
+Students can use cloud computing to access applications and services.
+Azure provides many AI services for developers and students.</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 4: Understand the API request</h4>
+            <p>Language codes: English = <code>en</code>, Kannada = <code>kn</code>. The program sends a request like:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>HTTP</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>POST https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&amp;from=en&amp;to=kn</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 5: Install the library and write the program</h4>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>pip install requests</pre>
+            </div>
+            <p>Create <code>translate.py</code>. Replace <code>YOUR_TRANSLATOR_KEY</code> and <code>YOUR_RESOURCE_REGION</code> with the values from Step 2.</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Python · translate.py</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">import</span> requests
+<span class="kw">import</span> uuid
+
+key = <span class="str">"YOUR_TRANSLATOR_KEY"</span>
+endpoint = <span class="str">"https://api.cognitive.microsofttranslator.com"</span>
+region = <span class="str">"YOUR_RESOURCE_REGION"</span>
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"english.txt"</span>, <span class="str">"r"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> file:
+    text = file.<span class="fn">read</span>()
+
+url = endpoint + <span class="str">"/translate"</span>
+
+params = {
+    <span class="str">"api-version"</span>: <span class="str">"3.0"</span>,
+    <span class="str">"from"</span>: <span class="str">"en"</span>,
+    <span class="str">"to"</span>: <span class="str">"kn"</span>
+}
+
+headers = {
+    <span class="str">"Ocp-Apim-Subscription-Key"</span>: key,
+    <span class="str">"Ocp-Apim-Subscription-Region"</span>: region,
+    <span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>,
+    <span class="str">"X-ClientTraceId"</span>: <span class="fn">str</span>(uuid.<span class="fn">uuid4</span>())
+}
+
+body = [
+    {
+        <span class="str">"text"</span>: text
+    }
+]
+
+response = requests.<span class="fn">post</span>(
+    url,
+    params=params,
+    headers=headers,
+    json=body
+)
+
+result = response.<span class="fn">json</span>()
+translated_text = result[0][<span class="str">"translations"</span>][0][<span class="str">"text"</span>]
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"kannada.txt"</span>, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> file:
+    file.<span class="fn">write</span>(translated_text)
+
+<span class="kw">print</span>(<span class="str">"Translation completed successfully!"</span>)
+<span class="kw">print</span>(<span class="str">"\nKannada Translation:"</span>)
+<span class="kw">print</span>(translated_text)</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 6: Run the program</h4>
+            <ol>
+              <li>Keep <code>english.txt</code> and <code>translate.py</code> in the same folder.</li>
+              <li>Run:</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>python translate.py</pre>
+            </div>
+            <ol>
+              <li>The program creates <code>kannada.txt</code> and prints the Kannada translation.</li>
+              <li>Open <code>kannada.txt</code> and verify that it contains the translated sentences.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> The service detects the meaning of the English text and produces Kannada while keeping the original sense.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, the English text file was successfully translated into Kannada using Azure AI Translator.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 5.2 CI/CD Pipeline in Azure DevOps for a Node.js App ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>5.2 CI/CD Pipeline in Azure DevOps for a Node.js App</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To create a CI/CD pipeline in Azure DevOps that automatically builds, tests and deploys a simple Node.js app to Azure App Service.</span>
+          <span class="tag">CI/CD</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Step 1: Create the Node.js application</h4>
+            <ol>
+              <li>Create a folder <code>nodejs-cicd-app</code> and open it in VS Code or a terminal.</li>
+              <li>Initialise the project and install Express:</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>npm init -y
+npm install express</pre>
+            </div>
+            <p>Create <code>server.js</code>:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>JavaScript · server.js</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">const</span> express = <span class="kw">require</span>(<span class="str">'express'</span>);
+
+<span class="kw">const</span> app = <span class="fn">express</span>();
+
+<span class="kw">const</span> port = process.env.PORT || 3000;
+
+app.<span class="fn">get</span>(<span class="str">'/'</span>, (req, res) =&gt; {
+  res.<span class="fn">send</span>(<span class="str">'&lt;h1&gt;Hello from Azure DevOps CI/CD Pipeline!&lt;/h1&gt;'</span>);
+});
+
+app.<span class="fn">listen</span>(port, () =&gt; {
+  console.<span class="fn">log</span>(<span class="str">`Server running on port ${port}`</span>);
+});</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 2: Add the start script</h4>
+            <p>Open <code>package.json</code> and add a <code>start</code> script inside <code>"scripts"</code>:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>JSON · package.json (scripts section)</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>"scripts": {
+  "start": "node server.js"
+}</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 3: Test locally</h4>
+            <ol>
+              <li>Run:</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>npm start</pre>
+            </div>
+            <ol>
+              <li>Open <code>http://localhost:3000</code> in a browser.</li>
+              <li>Verify that <span class="ui">Hello from Azure DevOps CI/CD Pipeline!</span> is displayed, then press <code>Ctrl+C</code>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 4: Create the Azure App Service</h4>
+            <ol>
+              <li>Sign in to the <span class="ui">Azure Portal</span>.</li>
+              <li>Click <span class="ui">Create a resource<span class="arrow">&rarr;</span>Web App</span>.</li>
+              <li>Fill in:</li>
+            </ol>
+            <dl class="kv">
+              <dt>Subscription</dt><dd>Your Azure subscription</dd>
+              <dt>Resource Group</dt><dd>Create new</dd>
+              <dt>Name</dt><dd>A unique name, e.g. <code>my-node-cicd-app</code></dd>
+              <dt>Publish</dt><dd>Code</dd>
+              <dt>Runtime stack</dt><dd>Node 20 LTS</dd>
+              <dt>Operating System</dt><dd>Linux</dd>
+              <dt>Region</dt><dd>A suitable region</dd>
+              <dt>Pricing plan</dt><dd>Free F1, if available</dd>
+            </dl>
+            <ol>
+              <li>Click <span class="ui">Review + create<span class="arrow">&rarr;</span>Create</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 5: Create the Azure DevOps project and push the code</h4>
+            <ol>
+              <li>Go to <code>dev.azure.com</code> and sign in.</li>
+              <li>Click <span class="ui">New project</span>, name it <code>nodejs-cicd</code> and click <span class="ui">Create</span>.</li>
+              <li>Open <span class="ui">Repos<span class="arrow">&rarr;</span>Files</span> and copy the <span class="ui">clone URL</span> of the repository.</li>
+              <li>In your project folder create a <code>.gitignore</code> file containing <code>node_modules</code>, then run:</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin &lt;clone-url&gt;
+git push -u origin main</pre>
+            </div>
+            <ol>
+              <li>Refresh <span class="ui">Repos<span class="arrow">&rarr;</span>Files</span> and verify that <code>server.js</code>, <code>package.json</code> and <code>package-lock.json</code> are listed.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 6: Create the pipeline</h4>
+            <ol>
+              <li>Open <span class="ui">Pipelines</span> and click <span class="ui">Create Pipeline</span>.</li>
+              <li>On <span class="ui">Connect</span>, select <span class="ui">Azure Repos Git</span>.</li>
+              <li>On <span class="ui">Select</span>, choose your repository (<code>nodejs-cicd-app</code>).</li>
+              <li>On <span class="ui">Configure</span>, select <span class="ui">Starter pipeline</span>.</li>
+              <li>Replace the YAML with the pipeline below. Change <code>webAppName</code> to the name of your Web App.</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>YAML · azure-pipelines.yml</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">trigger</span>:
+  - main
+
+<span class="kw">pool</span>:
+  <span class="kw">vmImage</span>: <span class="str">'ubuntu-latest'</span>
+
+<span class="kw">variables</span>:
+  <span class="kw">nodeVersion</span>: <span class="str">'20.x'</span>
+  azureSubscription: <span class="str">'Azure-Service-Connection'</span>
+  webAppName: <span class="str">'my-node-cicd-app'</span>
+
+<span class="kw">steps</span>:
+  - <span class="kw">task</span>: NodeTool<span class="dec">@0</span>
+    <span class="kw">inputs</span>:
+      <span class="kw">versionSpec</span>: <span class="str">'$(nodeVersion)'</span>
+    <span class="kw">displayName</span>: <span class="str">'Install Node.js'</span>
+
+  - <span class="kw">script</span>: npm install
+    <span class="kw">displayName</span>: <span class="str">'Install dependencies'</span>
+
+  - <span class="kw">script</span>: npm test --if-present
+    <span class="kw">displayName</span>: <span class="str">'Run tests'</span>
+
+  - <span class="kw">task</span>: ArchiveFiles<span class="dec">@2</span>
+    <span class="kw">inputs</span>:
+      rootFolderOrFile: <span class="str">'$(System.DefaultWorkingDirectory)'</span>
+      includeRootFolder: false
+      archiveType: <span class="str">'zip'</span>
+      archiveFile: <span class="str">'$(Build.ArtifactStagingDirectory)/app.zip'</span>
+      replaceExistingArchive: true
+    <span class="kw">displayName</span>: <span class="str">'Package the app'</span>
+
+  - <span class="kw">task</span>: AzureWebApp<span class="dec">@1</span>
+    <span class="kw">inputs</span>:
+      azureSubscription: <span class="str">'$(azureSubscription)'</span>
+      appType: <span class="str">'webAppLinux'</span>
+      appName: <span class="str">'$(webAppName)'</span>
+      runtimeStack: <span class="str">'NODE|20-lts'</span>
+      package: <span class="str">'$(Build.ArtifactStagingDirectory)/app.zip'</span>
+    <span class="kw">displayName</span>: <span class="str">'Deploy to Azure App Service'</span></pre>
+            </div>
+            <div class="msgbar note" role="note">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#424242" stroke="none"/></svg>
+              <div>The <code>Install Node.js</code> step is the part shown in the lab sheet. The install, test, package and deploy steps complete the CI/CD flow.</div>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 7: Create the service connection</h4>
+            <ol>
+              <li>Under <span class="ui">Project settings<span class="arrow">&rarr;</span>Service connections</span>, click <span class="ui">New service connection</span>.</li>
+              <li>Choose <span class="ui">Azure Resource Manager<span class="arrow">&rarr;</span>Service principal (automatic)</span>.</li>
+              <li>Select your <span class="ui">Subscription</span> and the <span class="ui">Resource group</span> of the Web App.</li>
+              <li>Enter the connection name <code>Azure-Service-Connection</code> and click <span class="ui">Save</span>.</li>
+            </ol>
+            <p class="hint">The name must match the <code>azureSubscription</code> value in the YAML.</p>
+          </div>
+          <div class="step">
+            <h4>Step 8: Run the pipeline</h4>
+            <ol>
+              <li>Click <span class="ui">Save and run</span>, commit to the <code>main</code> branch, and click <span class="ui">Save and run</span> again.</li>
+              <li>If asked, click <span class="ui">Permit</span> to let the pipeline use the service connection.</li>
+              <li>Open the run and watch the stages until it shows <span class="ui">Succeeded</span>.</li>
+            </ol>
+            <p class="hint">If it fails with "No hosted parallelism has been purchased or granted", request the free parallelism grant from Microsoft or use a self-hosted agent.</p>
+          </div>
+          <div class="step">
+            <h4>Step 9: Verify the deployed app</h4>
+            <ol>
+              <li>Open <code>https://&lt;your-app-name&gt;.azurewebsites.net</code> in a browser.</li>
+              <li>Verify that <span class="ui">Hello from Azure DevOps CI/CD Pipeline!</span> is displayed.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 10: Test continuous deployment</h4>
+            <ol>
+              <li>Change the message text in <code>server.js</code>, then commit and push to <code>main</code>.</li>
+              <li>The pipeline starts automatically. After it succeeds, refresh the site and verify the new message.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> Every push to <code>main</code> triggers the pipeline, so the app is rebuilt and redeployed without any manual steps.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, the Node.js application was successfully built and automatically deployed to Azure App Service using Azure DevOps CI/CD.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================== 5.3 Analyze an Image using Azure AI Vision ===================== -->
+  <section class="card lab">
+    <div class="card-head">
+      <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f6cbd" stroke-width="1.4" stroke-linejoin="round"><path d="M3 5.5c2.8-1 5.8-.8 9 1.2v13c-3.2-2-6.2-2.2-9-1.2Z"/><path d="M21 5.5c-2.8-1-5.8-.8-9 1.2v13c3.2-2 6.2-2.2 9-1.2Z"/></svg></div>
+      <h2>5.3 Analyze an Image using Azure AI Vision</h2>
+      <span class="lab-sub">1 lab exercise</span>
+    </div>
+
+    <div class="acc">
+      <details>
+        <summary>
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 20 18" fill="none" stroke="#0f6cbd" stroke-width="1.3"><rect x="1" y="1.5" width="18" height="15" rx="1.5"/><path d="m5 6 3 3-3 3M10 12h5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sum-title">To analyze an image using Azure AI Vision and extract its caption, tags, objects and text.</span>
+          <span class="tag">AI</span>
+        </summary>
+        <div class="body">
+          <div class="step">
+            <h4>Step 1: Create the Azure AI Vision resource</h4>
+            <ol>
+              <li>Open a web browser and go to the <span class="ui">Azure Portal</span> (<code>portal.azure.com</code>).</li>
+              <li>Sign in with your Azure account.</li>
+              <li>Click <span class="ui">Create a resource</span>, search for <span class="ui">Azure AI Vision</span> (also listed as Computer Vision) and click <span class="ui">Create</span>.</li>
+              <li>Enter the Subscription, Resource group, Region and a unique Name. Choose the Free (F0) tier if offered.</li>
+            </ol>
+            <p class="hint">Use a region that supports the Caption feature, such as <span class="ui">East US</span>, <span class="ui">West US</span>, <span class="ui">West Europe</span> or <span class="ui">North Europe</span>.</p>
+            <ol>
+              <li>Click <span class="ui">Review + create<span class="arrow">&rarr;</span>Create</span>, then <span class="ui">Go to resource</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 2: Get the endpoint and key</h4>
+            <ol>
+              <li>Open the Vision resource.</li>
+              <li>Go to <span class="ui">Resource Management<span class="arrow">&rarr;</span>Keys and Endpoint</span>.</li>
+              <li>Copy the <span class="ui">Endpoint</span> and <span class="ui">KEY 1</span>.</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 3: Create the Python project</h4>
+            <ol>
+              <li>Create a folder, e.g. <code>vision-lab</code>.</li>
+              <li>Save the image you want to analyse in it as <code>sample.jpg</code>.</li>
+              <li>Create a file <code>analyze.py</code> in the same folder (code in Step 6).</li>
+            </ol>
+          </div>
+          <div class="step">
+            <h4>Step 4: Install the SDK</h4>
+            <ol>
+              <li>Open Command Prompt or the VS Code terminal in the folder and run:</li>
+            </ol>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>pip install azure-ai-vision-imageanalysis</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 5: Set the environment variables</h4>
+            <p>Windows Command Prompt:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Command Prompt</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>set VISION_ENDPOINT=https://&lt;your-resource-name&gt;.cognitiveservices.azure.com/
+set VISION_KEY=&lt;your-key&gt;</pre>
+            </div>
+            <p>Windows PowerShell:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>PowerShell</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>$env:VISION_ENDPOINT = "https://&lt;your-resource-name&gt;.cognitiveservices.azure.com/"
+$env:VISION_KEY = "&lt;your-key&gt;"</pre>
+            </div>
+            <p>Linux / macOS:</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Bash</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>export VISION_ENDPOINT="https://&lt;your-resource-name&gt;.cognitiveservices.azure.com/"
+export VISION_KEY="&lt;your-key&gt;"</pre>
+            </div>
+            <p class="hint">Set the variables in the same terminal window in which you run the program.</p>
+          </div>
+          <div class="step">
+            <h4>Step 6: Write the program</h4>
+            <p>The program sends <code>sample.jpg</code> to Azure AI Vision and requests four features: <span class="ui">Caption</span> (describes the image), <span class="ui">Tags</span> (concepts in the image), <span class="ui">Objects</span> (detected objects with locations) and <span class="ui">Read</span> (text found by OCR).</p>
+            <div class="code">
+              <div class="code-head">
+                <span>Python · analyze.py</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre><span class="kw">import</span> os
+<span class="kw">from</span> azure.ai.vision.imageanalysis <span class="kw">import</span> ImageAnalysisClient
+<span class="kw">from</span> azure.ai.vision.imageanalysis.models <span class="kw">import</span> VisualFeatures
+<span class="kw">from</span> azure.core.credentials <span class="kw">import</span> AzureKeyCredential
+
+endpoint = os.environ[<span class="str">"VISION_ENDPOINT"</span>]
+key = os.environ[<span class="str">"VISION_KEY"</span>]
+
+client = <span class="fn">ImageAnalysisClient</span>(
+    endpoint=endpoint,
+    credential=<span class="fn">AzureKeyCredential</span>(key)
+)
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"sample.jpg"</span>, <span class="str">"rb"</span>) <span class="kw">as</span> f:
+    image_data = f.<span class="fn">read</span>()
+
+result = client.<span class="fn">analyze</span>(
+    image_data=image_data,
+    visual_features=[
+        VisualFeatures.CAPTION,
+        VisualFeatures.TAGS,
+        VisualFeatures.OBJECTS,
+        VisualFeatures.READ
+    ],
+    gender_neutral_caption=<span class="kw">True</span>
+)
+
+<span class="kw">print</span>(<span class="str">"=== Caption ==="</span>)
+<span class="kw">if</span> result.caption is not <span class="kw">None</span>:
+    <span class="kw">print</span>(f<span class="str">"{result.caption.text} (confidence: {result.caption.confidence:.2f})"</span>)
+
+<span class="kw">print</span>(<span class="str">"\n=== Tags ==="</span>)
+<span class="kw">if</span> result.tags is not <span class="kw">None</span>:
+    <span class="kw">for</span> tag <span class="kw">in</span> result.tags.list:
+        <span class="kw">print</span>(f<span class="str">"{tag.name} ({tag.confidence:.2f})"</span>)
+
+<span class="kw">print</span>(<span class="str">"\n=== Objects ==="</span>)
+<span class="kw">if</span> result.objects is not <span class="kw">None</span>:
+    <span class="kw">for</span> obj <span class="kw">in</span> result.objects.list:
+        <span class="kw">print</span>(f<span class="str">"{obj.tags[0].name} ({obj.tags[0].confidence:.2f}) at {obj.bounding_box}"</span>)
+
+<span class="kw">print</span>(<span class="str">"\n=== Text (OCR) ==="</span>)
+<span class="kw">if</span> result.read is not <span class="kw">None</span>:
+    <span class="kw">for</span> block <span class="kw">in</span> result.read.blocks:
+        <span class="kw">for</span> line <span class="kw">in</span> block.lines:
+            <span class="kw">print</span>(line.text)</pre>
+            </div>
+          </div>
+          <div class="step">
+            <h4>Step 7: Run and view the output</h4>
+            <div class="code">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button class="copy-btn" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#424242" stroke-width="1.1"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg><span>Copy</span></button>
+              </div>
+<pre>python analyze.py</pre>
+            </div>
+            <ol>
+              <li>The terminal prints the caption, tags, objects and any text in the image.</li>
+              <li>Check that the caption describes your picture and that the tags and objects match what you see.</li>
+              <li>Try an image with printed text (a sign or a page) to see the OCR output.</li>
+            </ol>
+          </div>
+          <div class="msgbar" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0f6cbd" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.2" stroke-linecap="round"/><circle cx="8" cy="5" r=".6" fill="#0f6cbd" stroke="none"/></svg>
+            <div><b>Observation:</b> One call to the Vision service returns several kinds of information about the image, with a confidence score for each.</div>
+          </div>
+          <div class="msgbar success" role="note">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#107c10" stroke-width="1.2"><circle cx="8" cy="8" r="6.5"/><path d="m5.3 8.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Result:</b> Thus, the image was successfully analyzed using Azure AI Vision, and its captions, objects, tags, and text were extracted successfully.</div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
 </main>
 
 <script>
